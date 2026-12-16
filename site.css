@@ -338,3 +338,25 @@ html[data-season="summer"] .gausta-intro.summer-only{display:block!important}
 .analytics-note [data-analytics-status]:empty{display:none}
 
 #measurement-toggle{min-height:44px;white-space:normal}#measurement-toggle[aria-checked="false"]{background:#e6eee8;color:#23412d;border:2px solid #23412d}
+
+/* Arrival, language sharing, and seasonal status cards */
+.home-page .hero-meta .home-directions{display:inline-flex;margin-top:10px;background:#fff;color:#26362c;min-height:44px;padding:8px 14px;white-space:normal;text-align:center}
+.share-guide{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:22px}
+.share-guide h2{font-size:1rem;margin:0 12px 0 0}
+.share-guide .btn{min-height:44px}
+.arrival-pocket{margin:0;border:1px solid var(--line);border-radius:18px;background:#fff;color:#243228;overflow:hidden}
+.arrival-pocket h2{font-size:1.28rem;margin:15px 16px 4px}
+.arrival-pocket p{margin:0 16px 9px}
+.arrival-pocket .arrival-address{font-weight:700;margin-bottom:4px}
+.arrival-image{position:relative}
+.arrival-image img{display:block;width:100%;height:auto}
+.arrival-image svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.arrival-pocket ol{margin:12px 16px 15px;padding-left:1.4em}
+.arrival-pocket li{padding-left:2px;margin-bottom:4px}
+.arrival-caption{font-size:.92rem;margin:10px 3px 0}
+.ski-status{margin-bottom:22px}
+.route-grid + .ski-status{margin-top:22px}
+@media(max-width:680px){
+  .share-guide h2{flex-basis:100%}
+  .home-page .hero-meta .home-directions{font-size:.85rem}
+}

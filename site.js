@@ -3,7 +3,28 @@ function readPreference(key){try{return localStorage.getItem(key);}catch{return 
 function savePreference(key,value){try{localStorage.setItem(key,value);}catch{}}
 const supportedLanguages=['no','en','de'];
 const savedLanguage=readPreference('h64lang');
-let currentLang = supportedLanguages.includes(savedLanguage) ? savedLanguage : 'no';
+const urlLanguage=new URL(location.href).searchParams.get('lang');
+const shareablePages = new Set(['index.html','before.html','arrival.html','cabin.html','checkout.html','area.html','contact.html','ski.html','rules.html']);
+const guideBase = location.pathname.slice(0, location.pathname.lastIndexOf('/')+1);
+function syncLanguageLinks(lang, updateAddress){
+  if(updateAddress){
+    try{
+      const url=new URL(location.href);
+      url.searchParams.set('lang',lang);
+      history.replaceState(history.state,'',url);
+    }catch{}
+  }
+  document.querySelectorAll('a[href]:not([data-share-lang])').forEach(a=>{
+    if(a.getAttribute('href').startsWith('#')) return;
+    const url=new URL(a.href);
+    if(url.origin!==location.origin || !url.pathname.startsWith(guideBase)) return;
+    if(!shareablePages.has(url.pathname.slice(guideBase.length)||'index.html')) return;
+    url.searchParams.set('lang',lang);
+    a.href=url.href;
+  });
+}
+
+let currentLang = supportedLanguages.includes(urlLanguage) ? urlLanguage : supportedLanguages.includes(savedLanguage) ? savedLanguage : 'no';
 // Only explicit choices saved by this version override the calendar.
 // Older versions also saved automatic defaults, so their key is ignored.
 const seasonChoiceKey = 'h64season-choice-v2';
@@ -28,11 +49,12 @@ function updatePageTitle(){
   const heading=document.querySelector(currentSeason==='summer'?'h1.summer-only':'h1.winter-only')||document.querySelector('h1');
   if(heading) document.title=heading.textContent+' · '+(currentLang==='de'?'Gästeinformationen':currentLang==='en'?'Guest information':'Gjesteinformasjon');
 }
-function setLang(lang){
+function setLang(lang, updateAddress = false){
   if(!supportedLanguages.includes(lang)) return;
   currentLang=lang;
   document.documentElement.lang=lang;
   savePreference('h64lang',lang);
+  syncLanguageLinks(lang, updateAddress);
   document.querySelectorAll('[data-no][data-en]').forEach(el=>el.textContent=el.dataset[lang]);
   document.querySelectorAll('.lang').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
   document.querySelectorAll('[data-alt-no][data-alt-en]').forEach(el=>el.alt=el.dataset['alt'+lang[0].toUpperCase()+lang.slice(1)]);
@@ -50,7 +72,7 @@ function setSeason(season, remember = true){
   updateSeasonCopy();
   updatePageTitle();
 }
-document.querySelectorAll('.lang').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+document.querySelectorAll('.lang').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang, true)));
 document.querySelectorAll('.season-btn').forEach(b=>b.addEventListener('click',()=>setSeason(b.dataset.season)));
 const mb=document.getElementById('menuBtn'),nav=document.getElementById('nav');
 if(mb&&nav){
