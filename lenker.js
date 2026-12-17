@@ -1,6 +1,19 @@
 (()=>{
  const field=document.getElementById('guest-link'),status=document.getElementById('link-status');
+ const language=document.getElementById('guest-language');
  const usedCodes=new Set();
+ function applyLanguage(url){
+  const lang=language.value;
+  if(['no','en','de'].includes(lang))url.searchParams.set('lang',lang);
+  else url.searchParams.delete('lang');
+ }
+ language.addEventListener('change',()=>{
+  if(!field.value)return;
+  const url=new URL(field.value);
+  applyLanguage(url);
+  field.value=url.href;
+  status.textContent='Språket er oppdatert. Samme gjestekode er beholdt.';
+ });
  const key='h64-analytics-excluded',state=document.getElementById('exclude-status');
  let excluded=false;
  const toggle=document.getElementById('measurement-toggle');
@@ -28,7 +41,7 @@
     code=(label?label+'-':'')+String(100000000+(bytes[0]%900000000));
   } while(usedCodes.has(code));
   usedCodes.add(code);
-  const url=new URL('index.html',location.href);url.search='';url.hash='';url.searchParams.set('ref',code);
+  const url=new URL('index.html',location.href);url.search='';url.hash='';url.searchParams.set('ref',code);applyLanguage(url);
   field.value=url.href;status.textContent='Ny kode: '+code+'. Kopier og ta vare på lenken før du lager en ny.';
  });
  document.getElementById('copy-link').addEventListener('click',async()=>{
